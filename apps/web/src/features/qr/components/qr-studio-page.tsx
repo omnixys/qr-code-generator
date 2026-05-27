@@ -13,6 +13,7 @@ import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
+import { emitCinematicBurst } from "../cinematic-events";
 import { DesignControls } from "./design-controls";
 import { HeroScene } from "./hero-scene";
 import { QrContentForm } from "./qr-content-form";
@@ -26,11 +27,13 @@ function MagneticButton({
   variant,
   children,
   endIcon,
+  burstIntensity = 1,
 }: Readonly<{
   href: string;
   variant: "contained" | "outlined";
   children: React.ReactNode;
   endIcon?: React.ReactNode;
+  burstIntensity?: number;
 }>) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -63,7 +66,10 @@ function MagneticButton({
         size="large"
         variant={variant}
         endIcon={endIcon}
+        onClick={(event) => emitCinematicBurst(event.nativeEvent, burstIntensity)}
         sx={{
+          position: "relative",
+          overflow: "hidden",
           width: { xs: "100%", sm: "auto" },
           px: 3.6,
           py: 1.6,
@@ -76,11 +82,31 @@ function MagneticButton({
           border: variant === "outlined" ? "1.5px solid rgba(45, 109, 255, 0.3)" : "none",
           backdropFilter: variant === "outlined" ? "blur(8px)" : "none",
           transition: "all 0.3s cubic-bezier(0.22, 1, 0.36, 1)",
+          "&::after": {
+            content: '""',
+            position: "absolute",
+            inset: "-40%",
+            background:
+              variant === "contained"
+                ? "radial-gradient(circle, rgba(126,231,255,0.32), transparent 42%)"
+                : "radial-gradient(circle, rgba(45,109,255,0.12), transparent 46%)",
+            opacity: 0,
+            transform: "translate3d(-20%, 18%, 0) scale(0.7)",
+            transition: "opacity 0.4s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)",
+          },
+          "& > *": {
+            position: "relative",
+            zIndex: 1,
+          },
           "&:hover": {
             boxShadow:
               variant === "contained" 
                 ? "0 32px 80px rgba(45, 109, 255, 0.42)" 
                 : "0 8px 24px rgba(45, 109, 255, 0.18)",
+            "&::after": {
+              opacity: 1,
+              transform: "translate3d(16%, -12%, 0) scale(1)",
+            },
           },
         }}
       >
@@ -197,9 +223,23 @@ function AppNav() {
               href="#studio" 
               variant="contained" 
               size="small"
+              onClick={(event) => emitCinematicBurst(event.nativeEvent, 0.85)}
               sx={{
+                position: "relative",
+                overflow: "hidden",
                 fontWeight: 720,
                 boxShadow: "0 12px 32px rgba(45, 109, 255, 0.28)",
+                "&::after": {
+                  content: '""',
+                  position: "absolute",
+                  inset: "-60%",
+                  background: "radial-gradient(circle, rgba(126,231,255,0.34), transparent 44%)",
+                  opacity: 0,
+                  transition: "opacity 0.3s ease",
+                },
+                "&:hover::after": {
+                  opacity: 1,
+                },
               }}
             >
               Create
@@ -310,8 +350,8 @@ function HeroSection() {
             variant="h1"
             sx={{
               fontSize: {
-                xs: "clamp(4rem, 20vw, 6.2rem)",
-                md: "clamp(6.2rem, 11vw, 10.2rem)",
+                xs: "clamp(3.2rem, 16vw, 4.8rem)",
+                md: "clamp(5.6rem, 8vw, 8.4rem)",
               },
               maxWidth: 920,
               fontWeight: 880,
@@ -340,10 +380,11 @@ function HeroSection() {
               href="#studio"
               variant="contained"
               endIcon={<ArrowForwardRoundedIcon />}
+              burstIntensity={1.18}
             >
-              Enter studio
+              Open Studio
             </MagneticButton>
-            <MagneticButton href="#preview" variant="outlined">
+            <MagneticButton href="#preview" variant="outlined" burstIntensity={0.72}>
               View gallery
             </MagneticButton>
           </Stack>
@@ -383,10 +424,11 @@ function StudioSection() {
               display: "grid",
               gridTemplateColumns: {
                 xs: "1fr",
-                lg: "minmax(0, 1fr) minmax(390px, 0.48fr)",
+                lg: "minmax(0, 1fr) 440px",
               },
-              gap: { xs: 2.4, lg: 3 },
+              gap: { xs: 2.4, lg: 4 },
               alignItems: "start",
+              overflow: "visible",
             }}
           >
             <MotionPaper
@@ -411,7 +453,18 @@ function StudioSection() {
               </Stack>
             </MotionPaper>
 
-            <Box id="preview">
+            <Box
+              id="preview"
+              sx={{
+                position: { xs: "relative", lg: "sticky" },
+                top: { lg: "96px" },
+                alignSelf: "start",
+                zIndex: 4,
+                minWidth: 0,
+                width: "100%",
+                maxHeight: { lg: "calc(100svh - 120px)" },
+              }}
+            >
               <QrPreview />
             </Box>
           </Box>

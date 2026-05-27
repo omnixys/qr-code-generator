@@ -14,6 +14,7 @@ import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
 import { motion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { emitCinematicBurst } from "../cinematic-events";
 import { buildQrPayload, createDownloadName } from "../qr-data";
 import { useQrStudioStore } from "../store";
 import type { ExportFormat } from "../types";
@@ -204,15 +205,27 @@ export function QrPreview() {
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       elevation={0}
       sx={{
-        position: { lg: "sticky" },
-        top: { lg: 96 },
         border: "1px solid rgba(8,9,11,0.08)",
         borderRadius: "28px",
         p: { xs: 2, sm: 2.5 },
         background:
           "linear-gradient(180deg, rgba(255,255,255,0.8), rgba(255,255,255,0.52))",
         boxShadow: "0 32px 110px rgba(8, 9, 11, 0.12)",
-        overflow: "hidden",
+        backdropFilter: "blur(18px)",
+        WebkitBackdropFilter: "blur(18px)",
+        width: "100%",
+        maxHeight: { lg: "calc(100svh - 120px)" },
+        overflowX: "hidden",
+        overflowY: { xs: "hidden", lg: "auto" },
+        scrollbarWidth: "thin",
+        scrollbarColor: "rgba(45, 109, 255, 0.28) transparent",
+        "&::-webkit-scrollbar": {
+          width: 8,
+        },
+        "&::-webkit-scrollbar-thumb": {
+          borderRadius: 999,
+          backgroundColor: "rgba(45, 109, 255, 0.22)",
+        },
       }}
     >
       <Stack spacing={2.2}>
@@ -335,9 +348,28 @@ export function QrPreview() {
             size="large"
             variant="contained"
             startIcon={<DownloadRoundedIcon />}
-            onClick={download}
+            onClick={(event) => {
+              emitCinematicBurst(event.nativeEvent, 1.08);
+              void download();
+            }}
             disabled={!ready}
-            sx={{ px: 3, minWidth: { sm: 170 } }}
+            sx={{
+              position: "relative",
+              overflow: "hidden",
+              px: 3,
+              minWidth: { sm: 170 },
+              "&::after": {
+                content: '""',
+                position: "absolute",
+                inset: "-60%",
+                background: "radial-gradient(circle, rgba(126,231,255,0.3), transparent 46%)",
+                opacity: 0,
+                transition: "opacity 0.3s ease",
+              },
+              "&:hover::after": {
+                opacity: 1,
+              },
+            }}
           >
             Download
           </Button>
