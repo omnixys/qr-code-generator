@@ -34,18 +34,23 @@ function MagneticButton({
 }>) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  const springX = useSpring(x, { stiffness: 220, damping: 18, mass: 0.35 });
-  const springY = useSpring(y, { stiffness: 220, damping: 18, mass: 0.35 });
+  const springX = useSpring(x, { stiffness: 240, damping: 16, mass: 0.32 });
+  const springY = useSpring(y, { stiffness: 240, damping: 16, mass: 0.32 });
 
   return (
     <MotionBox
       style={{ x: springX, y: springY }}
-      whileHover={{ scale: 1.035 }}
-      whileTap={{ scale: 0.98 }}
+      whileHover={{ scale: 1.048 }}
+      whileTap={{ scale: 0.96 }}
       onPointerMove={(event) => {
         const rect = event.currentTarget.getBoundingClientRect();
-        x.set((event.clientX - rect.left - rect.width / 2) * 0.14);
-        y.set((event.clientY - rect.top - rect.height / 2) * 0.18);
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const pointerX = event.clientX - rect.left;
+        const pointerY = event.clientY - rect.top;
+        
+        x.set((pointerX - centerX) * 0.18);
+        y.set((pointerY - centerY) * 0.22);
       }}
       onPointerLeave={() => {
         x.set(0);
@@ -60,9 +65,23 @@ function MagneticButton({
         endIcon={endIcon}
         sx={{
           width: { xs: "100%", sm: "auto" },
-          px: 3.2,
+          px: 3.6,
+          py: 1.6,
+          fontWeight: 720,
+          fontSize: 15.5,
           boxShadow:
-            variant === "contained" ? "0 18px 48px rgba(45, 109, 255, 0.24)" : "none",
+            variant === "contained" 
+              ? "0 24px 64px rgba(45, 109, 255, 0.32), 0 8px 16px rgba(45, 109, 255, 0.2)" 
+              : "none",
+          border: variant === "outlined" ? "1.5px solid rgba(45, 109, 255, 0.3)" : "none",
+          backdropFilter: variant === "outlined" ? "blur(8px)" : "none",
+          transition: "all 0.3s cubic-bezier(0.22, 1, 0.36, 1)",
+          "&:hover": {
+            boxShadow:
+              variant === "contained" 
+                ? "0 32px 80px rgba(45, 109, 255, 0.42)" 
+                : "0 8px 24px rgba(45, 109, 255, 0.18)",
+          },
         }}
       >
         {children}
@@ -72,6 +91,10 @@ function MagneticButton({
 }
 
 function AppNav() {
+  const { scrollY } = useScroll();
+  const navBgOpacity = useTransform(scrollY, [0, 120], [0.52, 0.78]);
+  const navBlur = useTransform(scrollY, [0, 120], [6, 12]);
+
   return (
     <Box
       component="header"
@@ -80,24 +103,29 @@ function AppNav() {
         top: 16,
         left: 0,
         right: 0,
-        zIndex: 20,
+        zIndex: 30,
         px: { xs: 1.5, md: 3 },
         pointerEvents: "none",
       }}
     >
       <Container maxWidth="xl" disableGutters>
-        <Paper
+        <MotionPaper
           elevation={0}
+          style={{
+            opacity: navBgOpacity,
+          }}
           sx={{
             pointerEvents: "auto",
             mx: "auto",
             width: "min(100%, 1040px)",
             px: { xs: 1.2, sm: 1.5 },
-            py: 1,
+            py: 1.2,
             borderRadius: "999px",
-            border: "1px solid rgba(8,9,11,0.08)",
-            background: "rgba(255,255,255,0.62)",
-            boxShadow: "0 18px 70px rgba(8, 9, 11, 0.09)",
+            border: "1.2px solid rgba(8,9,11,0.1)",
+            background: "rgba(255,255,255,0.68)",
+            boxShadow: "0 24px 80px rgba(8, 9, 11, 0.12)",
+            backdropFilter: "blur(12px)",
+            WebkitBackdropFilter: "blur(12px)",
           }}
         >
           <Stack
@@ -108,52 +136,76 @@ function AppNav() {
             <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
               <Box
                 sx={{
-                  width: 34,
-                  height: 34,
+                  width: 36,
+                  height: 36,
                   borderRadius: "12px",
                   display: "grid",
                   placeItems: "center",
                   color: "white",
                   background: "linear-gradient(135deg, #08090b, #2d6dff)",
-                  boxShadow: "0 12px 28px rgba(45, 109, 255, 0.24)",
+                  boxShadow: "0 12px 32px rgba(45, 109, 255, 0.32)",
+                  fontWeight: 820,
                 }}
               >
                 <BoltRoundedIcon fontSize="small" />
               </Box>
-              <Typography sx={{ fontWeight: 760 }}>QR Studio</Typography>
+              <Typography sx={{ fontWeight: 780, fontSize: 15.5 }}>QR Studio</Typography>
             </Stack>
             <Stack
               direction="row"
-              spacing={{ xs: 0.5, sm: 1.5 }}
+              spacing={{ xs: 0.5, sm: 1.8 }}
               sx={{ display: { xs: "none", sm: "flex" }, alignItems: "center" }}
             >
               <Link
                 href="#studio"
                 color="text.secondary"
-                sx={{ fontSize: 14, fontWeight: 650 }}
+                sx={{ 
+                  fontSize: 14.5, 
+                  fontWeight: 680,
+                  transition: "color 0.3s ease",
+                  "&:hover": { color: "#2d6dff" }
+                }}
               >
                 Studio
               </Link>
               <Link
                 href="/privacy"
                 color="text.secondary"
-                sx={{ fontSize: 14, fontWeight: 650 }}
+                sx={{ 
+                  fontSize: 14.5, 
+                  fontWeight: 680,
+                  transition: "color 0.3s ease",
+                  "&:hover": { color: "#2d6dff" }
+                }}
               >
                 Privacy
               </Link>
               <Link
                 href="/terms"
                 color="text.secondary"
-                sx={{ fontSize: 14, fontWeight: 650 }}
+                sx={{ 
+                  fontSize: 14.5, 
+                  fontWeight: 680,
+                  transition: "color 0.3s ease",
+                  "&:hover": { color: "#2d6dff" }
+                }}
               >
                 Terms
               </Link>
             </Stack>
-            <Button href="#studio" variant="contained" size="small">
+            <Button 
+              href="#studio" 
+              variant="contained" 
+              size="small"
+              sx={{
+                fontWeight: 720,
+                boxShadow: "0 12px 32px rgba(45, 109, 255, 0.28)",
+              }}
+            >
               Create
             </Button>
           </Stack>
-        </Paper>
+        </MotionPaper>
       </Container>
     </Box>
   );
@@ -161,39 +213,45 @@ function AppNav() {
 
 function HeroSection() {
   const { scrollYProgress } = useScroll();
-  const sceneY = useTransform(scrollYProgress, [0, 0.38], [0, 130]);
-  const copyY = useTransform(scrollYProgress, [0, 0.28], [0, -54]);
-  const copyOpacity = useTransform(scrollYProgress, [0, 0.24], [1, 0.34]);
+  const sceneY = useTransform(scrollYProgress, [0, 0.42], [0, 160]);
+  const copyY = useTransform(scrollYProgress, [0, 0.32], [0, -72]);
+  const copyOpacity = useTransform(scrollYProgress, [0, 0.28], [1, 0.24]);
+  const scaleProgress = useTransform(scrollYProgress, [0, 0.18], [1, 0.92]);
 
   return (
     <Box
       component="section"
       sx={{
         position: "relative",
-        minHeight: { xs: "86svh", md: "82svh" },
+        minHeight: "140svh",
         overflow: "hidden",
         display: "grid",
         alignItems: "center",
         pt: { xs: 12, md: 14 },
-        pb: { xs: 7, md: 8 },
+        pb: { xs: 8, md: 12 },
       }}
     >
       <MotionBox style={{ y: sceneY }} sx={{ position: "absolute", inset: 0 }}>
         <HeroScene />
       </MotionBox>
+      
+      {/* Left-side gradient - more dramatic */}
       <Box
         sx={{
           position: "absolute",
           inset: 0,
           background:
-            "linear-gradient(90deg, rgba(246,247,249,0.98) 0%, rgba(246,247,249,0.74) 36%, rgba(246,247,249,0.12) 74%)",
+            "linear-gradient(90deg, rgba(246,247,249,0.96) 0%, rgba(246,247,249,0.68) 32%, rgba(246,247,249,0.08) 68%, rgba(246,247,249,0) 100%)",
+          pointerEvents: "none",
         }}
       />
+      
+      {/* Grain/texture overlay */}
       <MotionBox
         aria-hidden="true"
         initial={{ opacity: 0 }}
-        animate={{ opacity: 0.22 }}
-        transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+        animate={{ opacity: 0.28 }}
+        transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
         sx={{
           position: "absolute",
           inset: 0,
@@ -201,66 +259,92 @@ function HeroSection() {
           pointerEvents: "none",
           mixBlendMode: "multiply",
           backgroundImage:
-            "radial-gradient(circle at 50% 50%, rgba(8,9,11,0.16) 0.6px, transparent 0.6px)",
+            "radial-gradient(circle at 50% 50%, rgba(8,9,11,0.18) 0.7px, transparent 0.7px)",
           backgroundSize: "4px 4px",
         }}
       />
+      
+      {/* Vignette effect */}
+      <Box
+        sx={{
+          position: "absolute",
+          inset: 0,
+          zIndex: 1,
+          pointerEvents: "none",
+          background:
+            "radial-gradient(circle at 50% 40%, rgba(255,255,255,0.08) 0%, rgba(8,9,11,0.12) 100%)",
+        }}
+      />
+      
       <Container maxWidth="xl" sx={{ position: "relative", zIndex: 2 }}>
         <MotionBox
           style={{ y: copyY, opacity: copyOpacity }}
-          initial={{ opacity: 0, y: 34 }}
+          initial={{ opacity: 0, y: 48 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
           sx={{
-            width: { xs: "100%", md: "min(690px, 54vw)" },
-            pt: { xs: 4, md: 2 },
+            width: { xs: "100%", md: "min(740px, 58vw)" },
+            pt: { xs: 6, md: 4 },
           }}
         >
+        <MotionBox
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2, duration: 0.8 }}
+        >
           <Chip
-            label="Browser-native QR design"
+            label="✨ Cinematic QR design studio"
             variant="outlined"
             sx={{
-              mb: 3,
-              background: "rgba(255,255,255,0.58)",
-              borderColor: "rgba(8,9,11,0.1)",
-              fontWeight: 700,
+              mb: 4,
+              background: "rgba(255,255,255,0.62)",
+              borderColor: "rgba(8,9,11,0.12)",
+              fontWeight: 720,
+              fontSize: 13.5,
             }}
           />
+        </MotionBox>
+          
           <Typography
             component="h1"
             variant="h1"
             sx={{
               fontSize: {
-                xs: "clamp(3.45rem, 18vw, 5rem)",
-                md: "clamp(5.4rem, 9vw, 9rem)",
+                xs: "clamp(4rem, 20vw, 6.2rem)",
+                md: "clamp(6.2rem, 11vw, 10.2rem)",
               },
-              maxWidth: 820,
+              maxWidth: 920,
+              fontWeight: 880,
+              lineHeight: 1.08,
             }}
           >
             Beautiful QR codes, instantly.
           </Typography>
+          
           <Typography
             sx={{
-              mt: 2.5,
-              maxWidth: 560,
+              mt: 3.2,
+              maxWidth: 600,
               color: "text.secondary",
-              fontSize: { xs: 18, md: 22 },
-              lineHeight: 1.55,
+              fontSize: { xs: 16, md: 20 },
+              lineHeight: 1.62,
+              fontWeight: 500,
             }}
           >
             A cinematic QR studio for polished links, contact cards, WiFi access,
-            events, locations and more.
+            events, locations and more. Create stunning QR codes with immersive design.
           </Typography>
-          <Stack direction={{ xs: "column", sm: "row" }} spacing={1.25} sx={{ mt: 4 }}>
+          
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={1.6} sx={{ mt: 5 }}>
             <MagneticButton
               href="#studio"
               variant="contained"
               endIcon={<ArrowForwardRoundedIcon />}
             >
-              Open studio
+              Enter studio
             </MagneticButton>
             <MagneticButton href="#preview" variant="outlined">
-              View preview
+              View gallery
             </MagneticButton>
           </Stack>
         </MotionBox>
