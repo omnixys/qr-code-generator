@@ -1,0 +1,25 @@
+{
+  "name": "qr-code-platform",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Ultra-premium QR SaaS platform monorepo.",
+  "packageManager": "pnpm@11.3.0",
+  "engines": {
+    "node": ">=26.0.0",
+    "pnpm": ">=11.0.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev --filter=@qr/web",
+    "build": "turbo run build --filter=@qr/web",
+    "lint": "turbo run lint --filter=@qr/web",
+    "test": "turbo run test",
+    "test:e2e": "playwright test",
+    "typecheck": "turbo run typecheck"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1",
+    "turbo": "^2.6.3",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.14"
+  }
+}

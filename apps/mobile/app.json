@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "Auric QR",
+    "slug": "auric-qr",
+    "scheme": "auricqr",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.auric.qr"
+    },
+    "android": {
+      "package": "com.auric.qr",
+      "adaptiveIcon": {
+        "backgroundColor": "#0C0C10"
+      }
+    },
+    "plugins": ["expo-router", "expo-secure-store"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

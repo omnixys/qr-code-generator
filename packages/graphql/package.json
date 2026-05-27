@@ -1,0 +1,22 @@
+{
+  "name": "@qr/graphql",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "build": "tsc --project tsconfig.json --noEmit",
+    "codegen": "graphql-codegen --config codegen.ts",
+    "lint": "tsc --project tsconfig.json --noEmit",
+    "test": "tsc --project tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "graphql": "^16.12.0"
+  },
+  "devDependencies": {
+    "@graphql-codegen/cli": "^6.2.0",
+    "@graphql-codegen/client-preset": "^5.2.0",
+    "typescript": "^5.9.3"
+  }
+}
