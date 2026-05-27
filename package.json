@@ -1,0 +1,15 @@
+{
+  "name": "qr-code-generator",
+  "private": true,
+  "packageManager": "pnpm@11.3.0",
+  "scripts": {
+    "dev": "pnpm --dir apps/web dev",
+    "build": "pnpm --dir apps/web build",
+    "start": "pnpm --dir apps/web start",
+    "typecheck": "pnpm --dir apps/web typecheck",
+    "lint": "pnpm --dir apps/web typecheck"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
